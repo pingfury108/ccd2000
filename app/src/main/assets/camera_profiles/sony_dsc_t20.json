@@ -1,0 +1,20 @@
+{
+  "id": "sony_dsc_t20",
+  "name": "Sony Cyber-shot T20",
+  "shortName": "T20",
+  "releaseYear": 2007,
+  "lutTexturePath": "luts/sony_dsc_t20.png",
+  "params": {
+    "saturation": 1.25,
+    "contrast": 1.15,
+    "bloomIntensity": 0.35,
+    "bloomThreshold": 0.82,
+    "noiseIntensity": 0.06,
+    "sharpenAmount": 0.30
+  },
+  "timeStamp": {
+    "enabled": true,
+    "colorHex": "#FF9900",
+    "format": "yyyy.MM.dd"
+  }
+}

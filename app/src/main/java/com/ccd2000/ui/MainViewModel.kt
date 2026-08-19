@@ -1,0 +1,47 @@
+package com.ccd2000.ui
+
+import androidx.camera.core.ImageCapture
+import androidx.lifecycle.ViewModel
+import com.ccd2000.data.CameraProfile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class UiState(
+    val profiles: List<CameraProfile> = emptyList(),
+    val current: CameraProfile? = null,
+    val flashMode: Int = ImageCapture.FLASH_MODE_AUTO,
+    val capturing: Boolean = false,
+    val message: String? = null,
+)
+
+class MainViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow(UiState())
+    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+
+    fun setProfiles(profiles: List<CameraProfile>) {
+        _uiState.update { it.copy(profiles = profiles, current = profiles.firstOrNull()) }
+    }
+
+    fun selectProfile(profile: CameraProfile) {
+        _uiState.update { it.copy(current = profile) }
+    }
+
+    fun setFlashMode(mode: Int) {
+        _uiState.update { it.copy(flashMode = mode) }
+    }
+
+    fun setCapturing(capturing: Boolean) {
+        _uiState.update { it.copy(capturing = capturing) }
+    }
+
+    fun showMessage(message: String) {
+        _uiState.update { it.copy(message = message) }
+    }
+
+    fun consumeMessage() {
+        _uiState.update { it.copy(message = null) }
+    }
+}

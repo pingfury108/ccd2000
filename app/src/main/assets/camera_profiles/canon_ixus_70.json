@@ -1,0 +1,20 @@
+{
+  "id": "canon_ixus_70",
+  "name": "Canon IXUS 70",
+  "shortName": "IXUS70",
+  "releaseYear": 2007,
+  "lutTexturePath": "luts/canon_ixus_70.png",
+  "params": {
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "bloomIntensity": 0.25,
+    "bloomThreshold": 0.85,
+    "noiseIntensity": 0.04,
+    "sharpenAmount": 0.20
+  },
+  "timeStamp": {
+    "enabled": true,
+    "colorHex": "#FF7A00",
+    "format": "yyyy.MM.dd"
+  }
+}
