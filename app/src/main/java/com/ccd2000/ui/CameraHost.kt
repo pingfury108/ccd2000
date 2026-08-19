@@ -1,8 +1,13 @@
 package com.ccd2000.ui
 
+import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.opengl.GLSurfaceView
+import android.os.Build
+import android.provider.MediaStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -57,6 +62,7 @@ class CameraHost(
     init {
         if (orientationListener.canDetectOrientation()) orientationListener.enable()
         renderer.onGlReady = { ensureCameraBound() }
+        loadLatestPhoto()
         scope.launch {
             val profiles = repo.loadProfiles()
             vm.setProfiles(profiles)
@@ -107,6 +113,68 @@ class CameraHost(
         vm.setFlashMode(controller.toggleFlash())
     }
 
+    fun switchCamera() {
+        scope.launch {
+            try {
+                controller.switchCamera()
+            } catch (t: Throwable) {
+                vm.showMessage("切换镜头失败: ${t.message}")
+            }
+        }
+    }
+
+    fun openGallery() {
+        android.util.Log.i("CameraHost", "openGallery, last=${vm.uiState.value.lastPhotoUri}")
+        val uri = vm.uiState.value.lastPhotoUri
+        if (uri != null && tryViewPhoto(uri)) return
+        // 回退:直接拉起系统相册应用
+        for (pkg in listOf("com.miui.gallery", "com.google.android.apps.photos", "com.android.gallery3d")) {
+            val intent = context.packageManager.getLaunchIntentForPackage(pkg)
+            if (intent != null) {
+                context.startActivity(intent)
+                return
+            }
+        }
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
+        }.onFailure { vm.showMessage("无法打开相册") }
+    }
+
+    private fun tryViewPhoto(uri: Uri): Boolean = runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "image/jpeg")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            },
+        )
+    }.onFailure {
+        android.util.Log.w("CameraHost", "tryViewPhoto failed", it)
+    }.isSuccess
+
+    /** 启动时加载相册 CCD2000 目录里最新一张照片 */
+    private fun loadLatestPhoto() {
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val uri = runCatching { queryLatestPhoto() }.getOrNull() ?: return@launch
+            vm.setLastPhoto(uri)
+        }
+    }
+
+    private fun queryLatestPhoto(): Uri? {
+        val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val projection = arrayOf(MediaStore.Images.Media._ID)
+        val where = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?"
+        } else {
+            "${MediaStore.Images.Media.DATA} LIKE ?"
+        }
+        return context.contentResolver.query(
+            collection, projection, where, arrayOf("%CCD2000%"),
+            "${MediaStore.Images.Media.DATE_ADDED} DESC",
+        )?.use { c ->
+            if (c.moveToFirst()) ContentUris.withAppendedId(collection, c.getLong(0)) else null
+        }
+    }
+
     fun capture() {
         val profile = vm.uiState.value.current ?: return
         vm.setCapturing(true)
@@ -116,7 +184,8 @@ class CameraHost(
                 val processed = renderer.captureStill(raw)
                 raw.recycle()
                 val stamped = DotFont.stampOn(processed, profile.timeStamp)
-                PhotoSaver.saveJpeg(context, stamped)
+                val uri = PhotoSaver.saveJpeg(context, stamped)
+                vm.setLastPhoto(uri)
                 vm.showMessage("已保存到相册")
             } catch (t: Throwable) {
                 vm.showMessage("拍照失败: ${t.message}")

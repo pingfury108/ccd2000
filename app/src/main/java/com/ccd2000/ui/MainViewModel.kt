@@ -1,5 +1,6 @@
 package com.ccd2000.ui
 
+import android.net.Uri
 import androidx.camera.core.ImageCapture
 import androidx.lifecycle.ViewModel
 import com.ccd2000.data.CameraProfile
@@ -13,6 +14,7 @@ data class UiState(
     val current: CameraProfile? = null,
     val flashMode: Int = ImageCapture.FLASH_MODE_AUTO,
     val capturing: Boolean = false,
+    val lastPhotoUri: Uri? = null,
     val message: String? = null,
 )
 
@@ -35,6 +37,10 @@ class MainViewModel : ViewModel() {
 
     fun setCapturing(capturing: Boolean) {
         _uiState.update { it.copy(capturing = capturing) }
+    }
+
+    fun setLastPhoto(uri: Uri) {
+        _uiState.update { it.copy(lastPhotoUri = uri) }
     }
 
     fun showMessage(message: String) {

@@ -27,22 +27,54 @@ class CameraController(private val context: Context) {
     var flashMode: Int = ImageCapture.FLASH_MODE_AUTO
         private set
 
+    @Volatile
+    var lensFacing: Int = CameraSelector.LENS_FACING_BACK
+        private set
+
+    private var provider: ProcessCameraProvider? = null
+    private var lifecycleOwner: LifecycleOwner? = null
+    private var surfaceProvider: Preview.SurfaceProvider? = null
     private var preview: Preview? = null
     private var imageCapture: ImageCapture? = null
     private var camera: Camera? = null
 
     suspend fun bind(lifecycleOwner: LifecycleOwner, surfaceProvider: Preview.SurfaceProvider) {
-        val provider = ProcessCameraProvider.getInstance(context).await()
+        this.lifecycleOwner = lifecycleOwner
+        this.surfaceProvider = surfaceProvider
+        provider = ProcessCameraProvider.getInstance(context).await()
+        rebind()
+    }
+
+    suspend fun switchCamera() {
+        val target = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
+            CameraSelector.DEFAULT_FRONT_CAMERA
+        } else {
+            CameraSelector.DEFAULT_BACK_CAMERA
+        }
+        val p = provider ?: return
+        check(p.hasCamera(target)) { "设备无该镜头" }
+        lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
+            CameraSelector.LENS_FACING_FRONT
+        } else {
+            CameraSelector.LENS_FACING_BACK
+        }
+        rebind()
+    }
+
+    private fun rebind() {
+        val provider = provider ?: return
+        val owner = lifecycleOwner ?: return
+        val sp = surfaceProvider ?: return
         val selector = ResolutionSelector.Builder()
             .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
             .build()
 
-        // UI 锁定竖屏,Preview 固定 ROTATION_0;取景方向由渲染器按传感器朝向补偿
+        // UI 锁定竖屏,Preview 固定 ROTATION_0;取景画面 buffer 原样上屏
         val previewUseCase = Preview.Builder()
             .setResolutionSelector(selector)
             .setTargetRotation(Surface.ROTATION_0)
             .build()
-            .also { it.setSurfaceProvider(surfaceProvider) }
+            .also { it.setSurfaceProvider(sp) }
 
         val capture = ImageCapture.Builder()
             .setResolutionSelector(selector)
@@ -51,7 +83,16 @@ class CameraController(private val context: Context) {
             .build()
 
         provider.unbindAll()
-        camera = provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, previewUseCase, capture)
+        camera = provider.bindToLifecycle(
+            owner,
+            if (lensFacing == CameraSelector.LENS_FACING_BACK) {
+                CameraSelector.DEFAULT_BACK_CAMERA
+            } else {
+                CameraSelector.DEFAULT_FRONT_CAMERA
+            },
+            previewUseCase,
+            capture,
+        )
         preview = previewUseCase
         imageCapture = capture
     }
