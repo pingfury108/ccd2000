@@ -78,7 +78,8 @@ class CameraController(private val context: Context) {
 
         val capture = ImageCapture.Builder()
             .setResolutionSelector(selector)
-            .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+            // MINIMIZE_LATENCY:减少多帧 HDR/深度处理,让拍照流 ISP 尽量接近预览流,色彩所见即所得
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
             .setFlashMode(flashMode)
             .build()
 

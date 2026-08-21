@@ -20,6 +20,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // 个人项目直接用 debug 签名,便于安装分发
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

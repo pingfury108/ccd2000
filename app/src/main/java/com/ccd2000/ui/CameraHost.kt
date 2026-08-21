@@ -13,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.LifecycleOwner
 import com.ccd2000.camera.CameraController
-import com.ccd2000.capture.DotFont
 import com.ccd2000.capture.PhotoSaver
 import com.ccd2000.data.CameraProfile
 import com.ccd2000.data.ProfileRepository
@@ -183,8 +182,7 @@ class CameraHost(
                 val raw = controller.takePicture()
                 val processed = renderer.captureStill(raw)
                 raw.recycle()
-                val stamped = DotFont.stampOn(processed, profile.timeStamp)
-                val uri = PhotoSaver.saveJpeg(context, stamped)
+                val uri = PhotoSaver.saveJpeg(context, processed)
                 vm.setLastPhoto(uri)
                 vm.showMessage("已保存到相册")
             } catch (t: Throwable) {

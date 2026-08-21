@@ -66,8 +66,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ccd2000.capture.DotFont
-import com.ccd2000.data.CameraProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -162,10 +160,6 @@ fun CameraScreen(vm: MainViewModel, host: CameraHost) {
                         modifier = Modifier.fillMaxSize(),
                     )
                     PixelGridOverlay(Modifier.fillMaxSize())
-                    LiveTimestampOverlay(
-                        profile = state.current,
-                        modifier = Modifier.fillMaxSize(),
-                    )
                 }
             }
         }
@@ -294,32 +288,6 @@ private fun PixelGridOverlay(modifier: Modifier = Modifier) {
         while (y < size.height) {
             drawLine(Color.Black, Offset(0f, y), Offset(size.width, y), 1f)
             y += step
-        }
-    }
-}
-
-/** 预览层实时时间戳 */
-@Composable
-private fun LiveTimestampOverlay(profile: CameraProfile?, modifier: Modifier = Modifier) {
-    if (profile == null || !profile.timeStamp.enabled) return
-    var tick by remember { mutableStateOf(0L) }
-    LaunchedEffect(profile.id) {
-        while (true) {
-            tick = System.currentTimeMillis()
-            kotlinx.coroutines.delay(1000)
-        }
-    }
-    Canvas(modifier = modifier) {
-        tick // 触发每秒重绘
-        drawIntoCanvas { canvas ->
-            DotFont.draw(
-                canvas = canvas.nativeCanvas,
-                text = DotFont.formatText(profile.timeStamp),
-                colorHex = profile.timeStamp.colorHex,
-                right = size.width * 0.94f,
-                bottom = size.height * 0.95f,
-                pitch = size.width * 0.011f,
-            )
         }
     }
 }
