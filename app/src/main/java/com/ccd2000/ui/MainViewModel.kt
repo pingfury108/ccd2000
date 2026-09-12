@@ -16,6 +16,8 @@ data class UiState(
     val capturing: Boolean = false,
     val syncing: Boolean = false,
     val lastPhotoUri: Uri? = null,
+    val showGallery: Boolean = false,
+    val viewingPhoto: Uri? = null,
     val message: String? = null,
 )
 
@@ -46,6 +48,22 @@ class MainViewModel : ViewModel() {
 
     fun setLastPhoto(uri: Uri) {
         _uiState.update { it.copy(lastPhotoUri = uri) }
+    }
+
+    fun openGalleryView() {
+        _uiState.update { it.copy(showGallery = true, viewingPhoto = null) }
+    }
+
+    fun closeGallery() {
+        _uiState.update { it.copy(showGallery = false, viewingPhoto = null) }
+    }
+
+    fun viewPhoto(uri: Uri) {
+        _uiState.update { it.copy(viewingPhoto = uri) }
+    }
+
+    fun closePhoto() {
+        _uiState.update { it.copy(viewingPhoto = null) }
     }
 
     fun showMessage(message: String) {

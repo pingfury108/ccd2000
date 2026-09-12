@@ -87,6 +87,7 @@ fun CameraScreen(vm: MainViewModel, host: CameraHost) {
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -243,6 +244,17 @@ fun CameraScreen(vm: MainViewModel, host: CameraHost) {
             }
         }
         Spacer(Modifier.height(6.dp))
+    }
+
+    // 应用内相册覆盖层
+    if (state.showGallery) {
+        PhotoGalleryOverlay(
+            viewing = state.viewingPhoto,
+            onView = { vm.viewPhoto(it) },
+            onClosePhoto = { vm.closePhoto() },
+            onClose = { vm.closeGallery() },
+        )
+    }
     }
 }
 

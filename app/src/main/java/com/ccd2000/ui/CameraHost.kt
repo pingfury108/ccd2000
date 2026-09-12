@@ -2,7 +2,6 @@ package com.ccd2000.ui
 
 import android.content.ContentUris
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.opengl.GLSurfaceView
@@ -140,32 +139,8 @@ class CameraHost(
     }
 
     fun openGallery() {
-        android.util.Log.i("CameraHost", "openGallery, last=${vm.uiState.value.lastPhotoUri}")
-        val uri = vm.uiState.value.lastPhotoUri
-        if (uri != null && tryViewPhoto(uri)) return
-        // 回退:直接拉起系统相册应用
-        for (pkg in listOf("com.miui.gallery", "com.google.android.apps.photos", "com.android.gallery3d")) {
-            val intent = context.packageManager.getLaunchIntentForPackage(pkg)
-            if (intent != null) {
-                context.startActivity(intent)
-                return
-            }
-        }
-        runCatching {
-            context.startActivity(Intent(Intent.ACTION_VIEW, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
-        }.onFailure { vm.showMessage("无法打开相册") }
+        vm.openGalleryView()
     }
-
-    private fun tryViewPhoto(uri: Uri): Boolean = runCatching {
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "image/jpeg")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            },
-        )
-    }.onFailure {
-        android.util.Log.w("CameraHost", "tryViewPhoto failed", it)
-    }.isSuccess
 
     /** 启动时加载相册 CCD2000 目录里最新一张照片 */
     private fun loadLatestPhoto() {
