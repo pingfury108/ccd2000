@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""生成 512x512(8x8 平铺, 64^3)3D LUT PNG。
+"""生成各机型 512x512(8x8 平铺, 64^3)3D LUT PNG + profiles/index.json。
 
 布局与 app 内 Shaders.sampleLut() 严格一致:
   tile = (b % 8, b / 8), 块内像素 x = r(0..63 -> 0..1), 行 y = g(向下增大)
 
-用法: uv run --with numpy --with pillow tools/generate_luts.py
+用法:
+  uv run --with numpy --with pillow tools/generate_luts.py
+  PACK_VERSION=12 uv run --with numpy --with pillow tools/generate_luts.py  # CI 用
 """
+import hashlib
+import json
 import os
 
 import numpy as np
 from PIL import Image
 
-OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "luts")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+PROFILES_DIR = os.path.join(ROOT, "profiles")
+INDEX_PATH = os.path.join(PROFILES_DIR, "index.json")
 N = 64
 TILES = 8
 
@@ -55,10 +61,18 @@ def tint_shadows(rgb, tint, strength):
     return clip(rgb + mask * strength * np.array(tint, dtype=np.float32))
 
 
-def identity(rgb):
-    return rgb
+# 机型 id -> 色彩变换
+TRANSFORMS = {}
 
 
+def register(profile_id):
+    def deco(fn):
+        TRANSFORMS[profile_id] = fn
+        return fn
+    return deco
+
+
+@register("sony_dsc_t20")
 def sony_t20(rgb):
     # 高饱和、暖调、微抬黑位、高光偏暖
     rgb = wb(rgb, (1.07, 1.00, 0.92))
@@ -69,6 +83,7 @@ def sony_t20(rgb):
     return rgb
 
 
+@register("canon_ixus_70")
 def canon_ixus70(rgb):
     # 柔和、轻微褪色(抬黑)、中性偏暖
     rgb = wb(rgb, (1.03, 1.00, 0.97))
@@ -79,6 +94,7 @@ def canon_ixus70(rgb):
     return rgb
 
 
+@register("fuji_finepix_f40fd")
 def fuji_f40fd(rgb):
     # 冷调阴影、绿色通透、对比干脆
     rgb = wb(rgb, (0.96, 1.03, 0.98))
@@ -87,14 +103,6 @@ def fuji_f40fd(rgb):
     rgb = tint_shadows(rgb, (-0.02, 0.01, 0.04), 1.0)
     rgb = tint_highlights(rgb, (0.0, 0.03, 0.0), 1.0)
     return rgb
-
-
-PROFILES = {
-    "identity": identity,
-    "sony_dsc_t20": sony_t20,
-    "canon_ixus_70": canon_ixus70,
-    "fuji_finepix_f40fd": fuji_f40fd,
-}
 
 
 def build_lut(transform) -> Image.Image:
@@ -107,17 +115,54 @@ def build_lut(transform) -> Image.Image:
     for b in range(N):
         tx, ty = b % TILES, b // TILES
         # 块内: x = r, y(行) = g
-        block = out8[:, :, b, :]  # [r, g, 3] -> 需转置为 [g(行), r(列), 3]
+        block = out8[:, :, b, :]  # [r, g, 3] -> 转置为 [g(行), r(列), 3]
         img[ty * N:(ty + 1) * N, tx * N:(tx + 1) * N, :] = np.transpose(block, (1, 0, 2))
     return Image.fromarray(img, "RGB")
 
 
+def sha256_of(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
 def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
-    for name, fn in PROFILES.items():
-        path = os.path.join(OUT_DIR, f"{name}.png")
-        build_lut(fn).save(path)
-        print(f"written: {path}")
+    entries = []
+    for name in sorted(os.listdir(PROFILES_DIR)):
+        pdir = os.path.join(PROFILES_DIR, name)
+        profile_path = os.path.join(pdir, "profile.json")
+        if not os.path.isdir(pdir) or not os.path.exists(profile_path):
+            continue
+        with open(profile_path) as f:
+            profile = json.load(f)
+        pid = profile["id"]
+        assert pid == name, f"profile id 与目录名不一致: {pid} != {name}"
+        transform = TRANSFORMS.get(pid)
+        assert transform, f"未注册色彩变换: {pid}"
+
+        lut_path = os.path.join(pdir, "lut.png")
+        build_lut(transform).save(lut_path)
+        print(f"written: {lut_path}")
+
+        entries.append({
+            "id": pid,
+            "profile": f"{pid}/profile.json",
+            "profileSha256": sha256_of(profile_path),
+            "lut": f"{pid}/lut.png",
+            "lutSha256": sha256_of(lut_path),
+        })
+
+    # packVersion: CI 通过环境变量递增;本地运行保留原值
+    pack_version = os.environ.get("PACK_VERSION")
+    if pack_version is None and os.path.exists(INDEX_PATH):
+        with open(INDEX_PATH) as f:
+            pack_version = str(json.load(f).get("packVersion", 1))
+    pack_version = int(pack_version or 1)
+
+    index = {"schemaVersion": 1, "packVersion": pack_version, "profiles": entries}
+    with open(INDEX_PATH, "w") as f:
+        json.dump(index, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"written: {INDEX_PATH} (packVersion={pack_version}, {len(entries)} profiles)")
 
 
 if __name__ == "__main__":

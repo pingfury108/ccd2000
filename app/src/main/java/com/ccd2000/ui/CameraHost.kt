@@ -17,6 +17,7 @@ import com.ccd2000.capture.PhotoSaver
 import com.ccd2000.data.CameraProfile
 import com.ccd2000.data.ProfileRepository
 import com.ccd2000.gl.CcdRenderer
+import com.ccd2000.sync.ProfileSyncManager
 import android.view.OrientationEventListener
 import android.view.Surface
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +33,7 @@ class CameraHost(
     private val renderer = CcdRenderer()
     private val controller = CameraController(context)
     private val repo = ProfileRepository(context)
+    private val syncManager = ProfileSyncManager(context)
     private val lutCache = mutableMapOf<String, Bitmap>()
 
     var glView by mutableStateOf<GLSurfaceView?>(null)
@@ -62,10 +64,25 @@ class CameraHost(
         if (orientationListener.canDetectOrientation()) orientationListener.enable()
         renderer.onGlReady = { ensureCameraBound() }
         loadLatestPhoto()
+        syncProfiles()
+    }
+
+    /** 同步远端相机包并加载;首次无网时列表为空,由 UI 提供重试入口 */
+    fun syncProfiles() {
         scope.launch {
+            vm.setSyncing(true)
+            val result = syncManager.sync()
             val profiles = repo.loadProfiles()
             vm.setProfiles(profiles)
+            vm.setSyncing(false)
             profiles.firstOrNull()?.let { selectProfile(it) }
+            when (result) {
+                is ProfileSyncManager.Result.Updated ->
+                    vm.showMessage("相机包已同步(${result.count} 台相机)")
+                is ProfileSyncManager.Result.Failed ->
+                    if (profiles.isEmpty()) vm.showMessage("相机包同步失败: ${result.error}")
+                ProfileSyncManager.Result.UpToDate -> Unit
+            }
         }
     }
 
@@ -103,7 +120,7 @@ class CameraHost(
     fun selectProfile(profile: CameraProfile) {
         vm.selectProfile(profile)
         scope.launch {
-            val lut = lutCache.getOrPut(profile.lutTexturePath) { repo.loadLut(profile.lutTexturePath) }
+            val lut = lutCache.getOrPut(profile.id) { repo.loadLut(profile) }
             renderer.setProfile(profile.params, lut)
         }
     }

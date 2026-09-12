@@ -3,12 +3,12 @@
   "name": "Fuji FinePix F40fd",
   "shortName": "F40fd",
   "releaseYear": 2007,
-  "lutTexturePath": "luts/fuji_finepix_f40fd.png",
+  "lutTexturePath": "lut.png",
   "params": {
     "saturation": 1.18,
     "contrast": 1.12,
-    "bloomIntensity": 0.30,
-    "bloomThreshold": 0.80,
+    "bloomIntensity": 0.3,
+    "bloomThreshold": 0.8,
     "noiseIntensity": 0.05,
     "sharpenAmount": 0.25
   },

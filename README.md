@@ -33,17 +33,17 @@ Data-Driven 架构:相机特征 = 512x512 3D LUT PNG + JSON Shader 参数,实时
    `tile = (b%8, b/8)`,块内 x=r、行 y=g。生成器同时输出 identity LUT 用于验证管线。
 5. Bloom 当前为单 pass 高光激励;多 pass(降采样+高斯+叠加)留作后续迭代。
 
-## 机型 Profile
+## 机型 Profile(在线同步)
 
-`app/src/main/assets/camera_profiles/*.json`,字段见 `data/CameraProfile.kt`:
+App 不内置任何相机,全部经网络同步:
 
-| Profile | 风格 |
-|---|---|
-| Sony Cyber-shot T20 | 高饱和、暖调、高光偏暖 |
-| Canon IXUS 70 | 柔和、轻微褪色、中性偏暖 |
-| Fuji FinePix F40fd | 冷调阴影、绿色通透 |
-
-新增机型:放一份 JSON + 在 `tools/generate_luts.py` 的 `PROFILES` 里加一个变换函数并重新生成 LUT。
+- 数据源:仓库根 `profiles/`(`<id>/profile.json` + `<id>/lut.png` + `index.json`)
+- 分发:jsDelivr `cdn.jsdelivr.net/gh/pingfury108/ccd2000@latest/profiles/`(按 tag 不可变缓存),
+  兜底 `raw.githubusercontent.com/.../main/profiles/`
+- App 启动静默同步:`index.json` 比 packVersion → 全量下载到 filesDir → sha256 校验 → 原子替换;
+  失败时选择条处显示重试入口
+- 新增/修改机型:改 `profiles/<id>/profile.json` 和 `tools/generate_luts.py` 里的变换函数,推送后
+  GitHub Action(`.github/workflows/bake-profiles.yml`)自动烘 LUT、更新 index、打递增 tag(v0.x.y)
 
 ## 构建与真机调试(rdev)
 
@@ -62,16 +62,14 @@ rdev adb shell am start -n com.ccd2000/.MainActivity
 ```
 app/src/main/java/com/ccd2000/
   MainActivity.kt          # 权限门控 + 装配
-  camera/CameraController  # CameraX 绑定/闪光灯/拍照
+  camera/CameraController  # CameraX 绑定/闪光灯/前后摄/拍照
   gl/CcdRenderer           # GL 线程渲染器(预览 + 离屏拍照)
   gl/Shaders.kt            # OES/2D 双版本 Fragment Shader,共享色彩管线
   gl/GlUtil.kt             # Program/纹理工具
-  data/                    # Profile 模型 + assets 加载
-  capture/DotFont          # 5x7 点阵时间戳(预览 overlay 与照片合成共用)
+  data/                    # Profile 模型 + filesDir 加载
+  sync/ProfileSyncManager  # jsDelivr 同步相机包(sha256 校验 + 原子替换)
   capture/PhotoSaver       # MediaStore 写入 DCIM/CCD2000
   ui/                      # Compose 拟物 UI + ViewModel + CameraHost 装配
-app/src/main/assets/
-  camera_profiles/*.json   # 机型配置
-  luts/*.png               # 64³ 3D LUT(生成,勿手改)
+profiles/                  # 相机包数据源(CI 烘 LUT + index.json)
 tools/generate_luts.py     # LUT 生成器: uv run --with numpy --with pillow tools/generate_luts.py
 ```

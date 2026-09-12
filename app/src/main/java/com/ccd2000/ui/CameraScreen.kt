@@ -166,14 +166,28 @@ fun CameraScreen(vm: MainViewModel, host: CameraHost) {
 
         Spacer(Modifier.height(10.dp))
 
-        // 机型切换条
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            state.profiles.forEach { profile ->
+        // 机型切换条;无相机包时显示同步状态/重试入口
+        if (state.profiles.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(34.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (state.syncing) "同步相机包中…" else "暂无相机包,点击重试",
+                    color = DimText,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.clickable(enabled = !state.syncing) { host.syncProfiles() },
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                state.profiles.forEach { profile ->
                 val selected = profile.id == state.current?.id
                 Text(
                     text = profile.shortName,
@@ -187,7 +201,8 @@ fun CameraScreen(vm: MainViewModel, host: CameraHost) {
                         )
                         .clickable { host.selectProfile(profile) }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
-                )
+                    )
+                }
             }
         }
 

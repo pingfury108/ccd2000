@@ -14,6 +14,7 @@ data class UiState(
     val current: CameraProfile? = null,
     val flashMode: Int = ImageCapture.FLASH_MODE_AUTO,
     val capturing: Boolean = false,
+    val syncing: Boolean = false,
     val lastPhotoUri: Uri? = null,
     val message: String? = null,
 )
@@ -37,6 +38,10 @@ class MainViewModel : ViewModel() {
 
     fun setCapturing(capturing: Boolean) {
         _uiState.update { it.copy(capturing = capturing) }
+    }
+
+    fun setSyncing(syncing: Boolean) {
+        _uiState.update { it.copy(syncing = syncing) }
     }
 
     fun setLastPhoto(uri: Uri) {

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "packVersion": 1,
+  "profiles": [
+    {
+      "id": "canon_ixus_70",
+      "profile": "canon_ixus_70/profile.json",
+      "profileSha256": "81e0c1c0ed26430769d174d7790a47a8dce0c68d34cf48b1b1ab71eca4eaa714",
+      "lut": "canon_ixus_70/lut.png",
+      "lutSha256": "e8e2aa4e6a54481f6b6fbfcb79208feed9eb87db39bc82e42b4720bc75217d83"
+    },
+    {
+      "id": "fuji_finepix_f40fd",
+      "profile": "fuji_finepix_f40fd/profile.json",
+      "profileSha256": "f25740bf786d17210aac31704871fda27aaba8a56f96eeeb16f7f3b8263bd133",
+      "lut": "fuji_finepix_f40fd/lut.png",
+      "lutSha256": "cc18ed0e520e47d1ea3b0b1c5d58a4702398a75d9725082b6249727bf6b1de22"
+    },
+    {
+      "id": "sony_dsc_t20",
+      "profile": "sony_dsc_t20/profile.json",
+      "profileSha256": "127df86fb923848b4a51244e3ed7b80b542463a08f3371a294397deee82a19e9",
+      "lut": "sony_dsc_t20/lut.png",
+      "lutSha256": "b5ee44276f9740f039a1e8eb577f16ff6a274a20a88d1dd7f7daaa51c9ee32b1"
+    }
+  ]
+}

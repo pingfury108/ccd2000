@@ -1,0 +1,47 @@
+name: bake-profiles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'profiles/*/profile.json'
+      - 'tools/generate_luts.py'
+
+permissions:
+  contents: write
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 需要读已有 tag
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Bake LUTs and index.json
+        run: uv run --with numpy --with pillow tools/generate_luts.py
+        env:
+          PACK_VERSION: ${{ github.run_number }}
+
+      - name: Commit baked assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet profiles/; then
+            echo "no profile changes, skip"
+            exit 0
+          fi
+          git add profiles/
+          git commit -m "chore(profiles): bake LUTs and index [skip ci]"
+          git push
+
+      - name: Tag next version
+        run: |
+          LATEST=$(git tag -l 'v*' | sort -V | tail -1)
+          LATEST=${LATEST:-v0.1.0}
+          NEXT=$(echo "$LATEST" | awk -F. '{printf "v%d.%d.%d", $1, $2, $3+1}')
+          git tag "$NEXT"
+          git push origin "$NEXT"
+          echo "tagged $NEXT"
