@@ -1,97 +1,97 @@
 {
   "schemaVersion": 1,
-  "packVersion": 1,
+  "packVersion": 2,
   "profiles": [
     {
       "id": "dazz_cinestill_800t",
       "profile": "dazz_cinestill_800t/profile.json",
       "profileSha256": "34ec5dcdc0f0c3f98de558b37e31ef1636711ef427e0722a99516e6add43e60c",
       "lut": "dazz_cinestill_800t/lut.png",
-      "lutSha256": "7ac307c126156c5e6d6547e465065a09a8584c35c160049fe5a6ed437f8feac8"
+      "lutSha256": "3fe747e207c8b8e9306ef5fb39ebb600202478be3f8c527788970914cbabed6d"
     },
     {
       "id": "dazz_fuji_pro_160ns",
       "profile": "dazz_fuji_pro_160ns/profile.json",
       "profileSha256": "95100eb423e4f5988960d3db78f9ef6bb9899ba668b10003c45341d963a71571",
       "lut": "dazz_fuji_pro_160ns/lut.png",
-      "lutSha256": "7d62a5b7d8ec0c439ed943844ddfb9ecff6853d413bfe4b0d777ac12ff93626c"
+      "lutSha256": "f18e43050033fffccd2273fe54dacd9a25ee7fcbd1dd45256a7ee63637b5c44e"
     },
     {
       "id": "dazz_fuji_pro_400h",
       "profile": "dazz_fuji_pro_400h/profile.json",
       "profileSha256": "3600490bbb3966907bc0180bcd51a0e172e757b03877e9c71211cc38760cc513",
       "lut": "dazz_fuji_pro_400h/lut.png",
-      "lutSha256": "b1d05abd8c2a2ae03588bf71cc20ed8ff5f4908b51bb81f93891f8560d6433a3"
+      "lutSha256": "2e246588f4d12f47ff87bbb67b40cd3e2fee98da920a13e513d11cac550f566a"
     },
     {
       "id": "dazz_fuji_superia_1600",
       "profile": "dazz_fuji_superia_1600/profile.json",
       "profileSha256": "e2a4710f5e7ed16e78b5151acf7271262a09da13a72d1165c47454fddaa47f37",
       "lut": "dazz_fuji_superia_1600/lut.png",
-      "lutSha256": "bc01621de2d3c3fc2f62570fd75845bda718f364b88907f63269f2653b25260d"
+      "lutSha256": "b0541e0b9eccadf25396907c23b0135bfce70b713a81a278bac3c8fcc371df54"
     },
     {
       "id": "dazz_fuji_superia_1600_vhs",
       "profile": "dazz_fuji_superia_1600_vhs/profile.json",
       "profileSha256": "feb208633ff4666c46650a457bd866b43136e449694d79cdc6b5be2895c31f61",
       "lut": "dazz_fuji_superia_1600_vhs/lut.png",
-      "lutSha256": "3b90cf030856158a75f5dae61e86b4a9a73b944ef5795246f79ca0bd4d8a6dba"
+      "lutSha256": "095cedd375e5413a636eaccd93ec9a3bb87517af43384b4089a711c29610a99a"
     },
     {
       "id": "dazz_fuji_superia_400",
       "profile": "dazz_fuji_superia_400/profile.json",
       "profileSha256": "53cbc7e7faa3f77d723153876ff1022a692a42f7f70c955fe0d9c37cf0eec356",
       "lut": "dazz_fuji_superia_400/lut.png",
-      "lutSha256": "3ea6179e1842d05ff02ce0f4cfc6abae9b7a24693e25a89d428d3ec46188b580"
+      "lutSha256": "b33d7c6d826287abea7173392fbd2dfab912bf15526cfc0fa7527571447b3044"
     },
     {
       "id": "dazz_fuji_velvia_50",
       "profile": "dazz_fuji_velvia_50/profile.json",
       "profileSha256": "e1ccdf6db610310028ac28a01d4ad39316605d1d25db6496d88b8eb8242d0501",
       "lut": "dazz_fuji_velvia_50/lut.png",
-      "lutSha256": "9a6348eec546475e8c7f0d7a8cd74192e0cb88340781196e1ddb85dd097d4bed"
+      "lutSha256": "ca3e08e88cb3f6fa5444beafa0354c857549129e887250f4ad7623a5235a5156"
     },
     {
       "id": "dazz_kodak_ektar_100",
       "profile": "dazz_kodak_ektar_100/profile.json",
       "profileSha256": "38308ee15f8e0d686062cfa47382b07662ff109509f038edcca8a295884fe3ea",
       "lut": "dazz_kodak_ektar_100/lut.png",
-      "lutSha256": "710ac51787d0b1f9e252aacccf5971fc6ef9685d6d118597268f8a074e0f0d60"
+      "lutSha256": "9487dc9cd8096842ad6d2af701d4da901688e19a17d8dd01107322e97efcf4bc"
     },
     {
       "id": "dazz_kodak_gold_200",
       "profile": "dazz_kodak_gold_200/profile.json",
       "profileSha256": "4bddc384d980ac7def0662c79fb2102db224b39c6e05195ac03ed9f971afd469",
       "lut": "dazz_kodak_gold_200/lut.png",
-      "lutSha256": "0e67608b9f7db368f2b2e4751791ab6a94bb37f53760cb0d08d8eea822a16e2b"
+      "lutSha256": "605fe6f8b10e1f0ff3836a7c1178c7dd04811e64c4631a4735dfa3df30d94023"
     },
     {
       "id": "dazz_kodak_portra_400",
       "profile": "dazz_kodak_portra_400/profile.json",
       "profileSha256": "ebda197208c667bb1ca68169b997048703b2e9c874892c75a0fc471dbd5100a9",
       "lut": "dazz_kodak_portra_400/lut.png",
-      "lutSha256": "c2dc653f2202b0d109a6cdd3bce854588066a5984734b00bc1c18e2269d2ddb6"
+      "lutSha256": "e7f8577c05c580d458f2699c02de3e261709dcd33c7431a4b2bf9d5ab09a82ee"
     },
     {
       "id": "dazz_leica_m6_bw",
       "profile": "dazz_leica_m6_bw/profile.json",
       "profileSha256": "1b0ac6f66e8110bb7521c6afe7070023803ef626b6ea25d2c6c84ecba24dbb67",
       "lut": "dazz_leica_m6_bw/lut.png",
-      "lutSha256": "5ca2ed831f1c1543977b1bc10b76e580e6a2629d29cad09d85ec98167b7651e8"
+      "lutSha256": "53021d15346b9214546315cff40c053e8f9b871191fda89c1243b59a7bf7df98"
     },
     {
       "id": "dazz_polaroid_instant",
       "profile": "dazz_polaroid_instant/profile.json",
       "profileSha256": "bd4a4cfa6911d9af51e7110309a202fad67f2cc19337c426552501b8eb9f9d7d",
       "lut": "dazz_polaroid_instant/lut.png",
-      "lutSha256": "1af22785c727d265c3bc8fa968c5b862e8b42e153af0fbf081b2ba4070c29bd7"
+      "lutSha256": "cfe3163d8093e45de33cdd26b504e0bf7b76dd95e302cef284729a32807b4e22"
     },
     {
       "id": "dazz_polaroid_sx70",
       "profile": "dazz_polaroid_sx70/profile.json",
       "profileSha256": "0a67756a0f22be820ff2462d0ef4d8f948c01a41818aa9c0204d760614becdfe",
       "lut": "dazz_polaroid_sx70/lut.png",
-      "lutSha256": "92944aa2c8768dcda96521ec799eb19940d3a99638d2da2187fff72652da65fe"
+      "lutSha256": "fa51af42c8c66d7cd11cab82d35609f8c38c6f96cee437eec45699d4319c7777"
     }
   ]
 }
