@@ -1,0 +1,20 @@
+{
+  "id": "dazz_cinestill_800t",
+  "name": "CineStill 800T",
+  "shortName": "CS800T",
+  "releaseYear": 2012,
+  "lutTexturePath": "lut.png",
+  "params": {
+    "saturation": 1.0,
+    "contrast": 1.0,
+    "bloomIntensity": 0.0,
+    "bloomThreshold": 0.8,
+    "noiseIntensity": 0.021,
+    "sharpenAmount": 1.11
+  },
+  "timeStamp": {
+    "enabled": true,
+    "colorHex": "#FF7A00",
+    "format": "yyyy.MM.dd"
+  }
+}

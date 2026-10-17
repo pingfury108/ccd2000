@@ -1,0 +1,20 @@
+{
+  "id": "dazz_polaroid_sx70",
+  "name": "Polaroid SX-70",
+  "shortName": "SX70",
+  "releaseYear": 1972,
+  "lutTexturePath": "lut.png",
+  "params": {
+    "saturation": 1.0,
+    "contrast": 1.0,
+    "bloomIntensity": 0.0,
+    "bloomThreshold": 0.8,
+    "noiseIntensity": 0.047,
+    "sharpenAmount": 0.0
+  },
+  "timeStamp": {
+    "enabled": true,
+    "colorHex": "#FF7A00",
+    "format": "yyyy.MM.dd"
+  }
+}
